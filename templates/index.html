@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitExpert — Fitness &amp; Diet Expert System</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- External stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ════════════════════════════════════════════
+       TOP BAR
+  ════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="logo">Fit<span>Expert</span></div>
+    <div class="topbar-right">
+      <button class="about-btn" id="homeBtn"    onclick="showHome()">Home</button>
+      <button class="about-btn" id="aboutBtn"   onclick="showAbout()">About</button>
+      <button class="about-btn" id="bmiBtn"     onclick="showBMI()">BMI &amp; Calories</button>
+      <button class="about-btn" id="trackerBtn" onclick="showTracker()">Progress</button>
+      <button class="about-btn" id="savedBtn"   onclick="showSaved()">Saved Plans</button>
+      <button class="about-btn" id="splitsBtn"  onclick="showSplits()">Workout Splits</button>
+      <button class="about-btn" id="macrosBtn"  onclick="showFoodMacros()">Food Macros</button>
+      <button class="about-btn" id="faqBtn"     onclick="showFAQ()">FAQ</button>
+      <div class="topbar-status" id="serverStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">System online</span>
+      </div>
+    </div>
+    <!-- Hamburger for small screens -->
+    <button class="hamburger-btn" onclick="openMobileNav()" title="Menu">☰</button>
+
+  <!-- Mobile nav drawer -->
+  <div class="mobile-nav-overlay" id="mobileOverlay" onclick="closeMobileNav()"></div>
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    <button class="about-btn" onclick="showHome();    closeMobileNav()">🏠 Home</button>
+    <button class="about-btn" onclick="showAbout();   closeMobileNav()">ℹ️ About</button>
+    <button class="about-btn" onclick="showBMI();     closeMobileNav()">⚖️ BMI &amp; Calories</button>
+    <button class="about-btn" onclick="showTracker(); closeMobileNav()">📊 Progress</button>
+    <button class="about-btn" onclick="showSaved();   closeMobileNav()">💾 Saved Plans</button>
+    <button class="about-btn" onclick="showSplits();  closeMobileNav()">🏋️ Workout Splits</button>
+    <button class="about-btn" onclick="showFoodMacros(); closeMobileNav()">🍎 Food Macros</button>
+    <button class="about-btn" onclick="showFAQ();     closeMobileNav()">❓ FAQ</button>
+  </nav>
+  </header>
+
+  <!-- ════════════════════════════════════════════
+       LEFT SIDEBAR  (step tracker + answer pills)
+  ════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="sidebar-scroll">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Your profile</div>
+        <div class="step-nav" id="stepNav">
+          <!-- Populated by sidebar.js → updateSidebar() -->
+        </div>
+      </div>
+
+      <!-- Answer summary pills -->
+      <div class="answer-summary" id="answerSummary">
+        <!-- Populated by sidebar.js → updateSidebar() -->
+      </div>
+
+      <!-- View plan / New plan — shown only when a plan exists -->
+      <div class="sidebar-plan-actions" id="sidebarPlanActions" style="display:none;">
+        <button class="sidebar-view-plan-btn" onclick="renderResults(state.lastData)">
+          📋 View my plan
+        </button>
+        <button class="sidebar-new-plan-btn" onclick="confirmNewPlan()">
+          ↺ New plan
+        </button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ════════════════════════════════════════════
+       MAIN CONTENT  (questions  →  results)
+  ════════════════════════════════════════════ -->
+  <main class="main" id="mainArea">
+    <!-- Populated dynamically by questions.js and results.js -->
+  </main>
+
+  <!-- ════════════════════════════════════════════
+       FLOATING CHATBOT PANEL
+  ════════════════════════════════════════════ -->
+  <aside class="chatbot" id="chatbot">
+
+    <div class="chat-header" id="chatHeader">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-name">FitBot</div>
+        <div class="chat-sub">Your fitness assistant</div>
+      </div>
+      <div class="chat-online"></div>
+      <button class="chat-close" onclick="toggleChat()" title="Close">✕</button>
+    </div>
+
+    <!-- Message history -->
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot">
+        <div class="msg-bubble">
+          Hey! 👋 I'm FitBot. Answer the 5 questions to get your personalised plan,
+          or ask me anything about workouts, diet, or muscle groups right now!
+        </div>
+        <div class="msg-time">now</div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="typing-wrap" id="typingWrap">
+      <div class="typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+
+    <!-- Quick-ask shortcut buttons -->
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="quickAsk('How much protein do I need?')">Protein?</button>
+      <button class="quick-btn" onclick="quickAsk('How important are rest days?')">Rest days?</button>
+      <button class="quick-btn" onclick="quickAsk('What muscles does chest training target?')">Chest?</button>
+      <button class="quick-btn" onclick="quickAsk('How long until I see results?')">Results?</button>
+      <button class="quick-btn" onclick="quickAsk('What should I eat to lose weight?')">Diet tips</button>
+      <button class="quick-btn" onclick="quickAsk('What is HIIT training?')">HIIT?</button>
+    </div>
+
+    <!-- Input row -->
+    <div class="chat-input-row">
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        placeholder="Ask about workouts, diet, muscle groups…"
+        rows="1"
+        onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"
+      ></textarea>
+      <button class="chat-send" onclick="sendChat()" title="Send">➤</button>
+    </div>
+
+  </aside>
+
+  <!-- Floating Action Button -->
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Open FitBot">
+    🤖
+    <span class="fab-dot" id="fabDot"></span>
+  </button>
+
+</div><!-- /.app -->
+
+<!-- ══════════════════════════════════════════════════════
+     JavaScript  —  load in dependency order
+     Each file has a single responsibility:
+       sidebar.js   → left panel rendering
+       questions.js → question screen + answer picking
+       results.js   → results screen + day tabs
+       chatbot.js   → chat panel send/receive
+       app.js       → shared state + submit + boot
+════════════════════════════════════════════════════════ -->
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/questions.js') }}"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bmi_calculator.js') }}"></script>
+<script src="{{ url_for('static', filename='js/progress_tracker.js') }}"></script>
+<script src="{{ url_for('static', filename='js/faq.js') }}"></script>
+<script src="{{ url_for('static', filename='js/saved_plans.js') }}"></script>
+<script src="{{ url_for('static', filename='js/workout_splits.js') }}"></script>
+<script src="{{ url_for('static', filename='js/food_macros.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
